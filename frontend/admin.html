@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Safe Console</title>
+  <style>
+    body {
+      background: #0f0f1a;
+      color: #e0dede;
+      font-family: serif;
+      padding: 20px;
+    }
+    div {
+      border: 1px solid #444;
+      padding: 15px;
+      margin: 10px 0;
+    }
+    button {
+      padding: 5px 10px;
+      margin-right: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>🜏 Safe Console</h1>
+
+  <div id="applications"></div>
+
+  <script>
+    fetch("/api/applications")
+      .then(res => res.json())
+      .then(data => {
+        const container = document.getElementById("applications");
+
+        data.forEach(app => {
+          const div = document.createElement("div");
+
+          div.innerHTML = `
+            <p><b>${app[1]}</b> applied for ${app[2]}</p>
+            <p>Intent: ${app[3]}</p>
+            <p>Risk: ${app[4]}</p>
+            <p>Status: ${app[5]}</p>
+
+            <button onclick="updateStatus(${app[0]}, 'approved')">Approve</button>
+            <button onclick="updateStatus(${app[0]}, 'denied')">Deny</button>
+
+            <hr/>
+          `;
+
+          container.appendChild(div);
+        });
+      });
+
+    function updateStatus(id, status) {
+      fetch("/api/update_status", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ id, status })
+      })
+      .then(() => location.reload());
+    }
+  </script>
+</body>
+</html>

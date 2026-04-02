@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Spirit Keeper Shop</title>
+  <style>
+    body {
+      background: #0f0f1a;
+      color: #e0dede;
+      font-family: serif;
+      text-align: center;
+    }
+
+    .spirit {
+      border: 1px solid #444;
+      margin: 20px;
+      padding: 20px;
+      cursor: pointer;
+    }
+
+    .spirit:hover {
+      background: #1f1f2e;
+    }
+
+    .spirit button {
+      margin-top: 10px;
+      padding: 5px 10px;
+      background: #2a2a40;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Safe's Spirit Keeper Shop</h1>
+
+  <div class="spirit">
+    <h2 onclick="viewSpirit('ember')">🔥 Ember Wisp</h2>
+
+    <input type="text" id="name-ember" placeholder="Your name" />
+    <input type="text" id="intent-ember" placeholder="Why do you seek this spirit?" />
+
+    <select id="risk-ember">
+      <option value="low">Low Risk</option>
+      <option value="medium">Medium Risk</option>
+      <option value="high">High Risk</option>
+    </select>
+
+    <button onclick="applySpirit('ember')">Apply for Bond</button>
+  </div>
+
+  <div class="spirit">
+    <h2 onclick="viewSpirit('veil')">🌫 Veil Shade</h2>
+    <button onclick="applySpirit('veil')">Apply for Bond</button>
+  </div>
+
+  <div class="spirit">
+    <h2 onclick="viewSpirit('thorn')">🌿 Thorn Guardian</h2>
+    <button onclick="applySpirit('thorn')">Apply for Bond</button>
+  </div>
+
+  <script>
+    function viewSpirit(name) {
+      window.location.href = name + ".html";
+    }
+
+    function applySpirit(spirit) {
+      const name = document.getElementById(`name-${spirit}`).value;
+      const intent = document.getElementById(`intent-${spirit}`).value;
+      const risk = document.getElementById(`risk-${spirit}`).value;
+
+      fetch("/api/apply", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name: name,
+          spirit: spirit,
+          intent: intent,
+          risk_level: risk
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        alert(data.message);
+        document.getElementById(`name-${spirit}`).value = "";
+        document.getElementById(`intent-${spirit}`).value = "";
+        document.getElementById(`risk-${spirit}`).value = "low";
+      });
+    }
+  </script>
+</body>
+</html>
